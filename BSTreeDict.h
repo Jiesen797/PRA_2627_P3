@@ -3,10 +3,13 @@
 
 #include <iostream>
 #include <string>
+#include <stdexcept>
+#include "Dict.h"
 #include "BSTree.h"
 
 template <typename T>
-class BSTreeDict {
+class BSTreeDict : public Dict<T> {
+
 private:
 
     class Entry {
@@ -41,24 +44,27 @@ public:
 
     BSTreeDict() = default;
 
-    int size() const {
-        return tree.size();
-    }
-
-    void insert(const std::string& key, const T& value) {
+    void insert(const std::string key, T value) override {
         tree.insert(Entry(key, value));
     }
 
-    T search(const std::string& key) const {
+    T search(const std::string key) override {
         return tree.search(Entry(key)).value;
     }
 
-    T operator[](const std::string& key) const {
-        return search(key);
+    T remove(const std::string key) override {
+        Entry entry(key);
+        T value = tree.search(entry).value;
+        tree.remove(entry);
+        return value;
     }
 
-    void remove(const std::string& key) {
-        tree.remove(Entry(key));
+    int entries() override {
+        return tree.size();
+    }
+
+    T operator[](const std::string key) {
+        return search(key);
     }
 
     friend std::ostream& operator<<(std::ostream& out, const BSTreeDict<T>& dict) {
